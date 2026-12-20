@@ -1,0 +1,18 @@
+{
+  "name": "Ôn thi ATBMTT — Trắc nghiệm",
+  "short_name": "ATBMTT Quiz",
+  "description": "158 câu trắc nghiệm Nhập môn An toàn bảo mật thông tin kèm gợi ý và giải thích chi tiết.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1d4ed8",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
