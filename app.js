@@ -298,6 +298,7 @@
     grid.querySelectorAll(".nav-dot").forEach((btn) => {
       btn.addEventListener("click", () => {
         session.index = parseInt(btn.dataset.navIdx, 10);
+        closeNavDrawer();
         renderCurrentQuestion();
         renderNavGrid();
       });
@@ -306,6 +307,8 @@
     const answered = session.items.filter((x) => x.userChoice !== null).length;
     $("quizAnsweredMeta").textContent = `Đã làm ${answered}/${session.items.length}`;
     $("navProgressCount").textContent = `${answered}/${session.items.length}`;
+    const mobileNav = $("mobileNavCount");
+    if (mobileNav) mobileNav.textContent = `${answered}/${session.items.length}`;
     const pct = session.items.length ? Math.round((answered / session.items.length) * 100) : 0;
     $("progressFill").style.width = `${pct}%`;
   }
@@ -386,9 +389,10 @@
     }
 
     $("btnPrev").disabled = session.index === 0;
-    $("btnNext").textContent = session.index === total - 1 ? "Hoàn thành / Nộp bài" : "Câu tiếp";
-    if (session.index < total - 1) {
-      $("btnNext").innerHTML = `Câu tiếp <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
+    if (session.index === total - 1) {
+      $("btnNext").textContent = "Nộp bài";
+    } else {
+      $("btnNext").innerHTML = `Tiếp <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`;
     }
   }
 
@@ -858,6 +862,53 @@
       toggleFlagCurrent();
     }
   });
+
+  // Mobile navigator drawer
+  function openNavDrawer() {
+    $("navCard").classList.add("open");
+    $("navDrawerBackdrop").classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeNavDrawer() {
+    $("navCard").classList.remove("open");
+    $("navDrawerBackdrop").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  $("btnOpenNavMobile").addEventListener("click", openNavDrawer);
+  $("btnCloseNavMobile").addEventListener("click", closeNavDrawer);
+  $("navDrawerBackdrop").addEventListener("click", closeNavDrawer);
+
+  // Swipe left/right on question card for mobile navigation
+  (function initSwipe() {
+    const card = document.querySelector(".question-card");
+    if (!card) return;
+    let startX = 0;
+    let startY = 0;
+    card.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+    card.addEventListener("touchend", (e) => {
+      if (!session || !$("viewQuiz").classList.contains("active")) return;
+      if ($("navCard").classList.contains("open") || $("confirmModal").classList.contains("open")) return;
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (dx < 0 && session.index < session.items.length - 1) {
+        session.index++;
+        renderCurrentQuestion();
+        renderNavGrid();
+      } else if (dx > 0 && session.index > 0) {
+        session.index--;
+        renderCurrentQuestion();
+        renderNavGrid();
+      }
+    }, { passive: true });
+  })();
 
   // Boot
   updateHomeUI();
